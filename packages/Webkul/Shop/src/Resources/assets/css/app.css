@@ -1,3 +1,4 @@
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -525,5 +526,80 @@ img.lazy {
 
     .skip-to-main-content-link:focus {
         @apply ltr:left-1/2 rtl:right-1/2 ltr:translate-x-1/2 rtl:translate-x-[-50%] opacity-100;
+    }
+}
+/* Sosyal Medya Yan Çubuğu Stilleri */
+.social-sidebar {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    background: #fff;
+    border-radius: 15px 0 0 15px;
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.social-sidebar:hover {
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+}
+
+.social-item {
+    display: block;
+    width: 60px;
+    height: 60px;
+    text-align: center;
+    line-height: 60px;
+    text-decoration: none;
+    color: #fff;
+    font-size: 24px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.social-item:hover {
+    width: 200px;
+    padding-right: 20px;
+}
+
+.social-text {
+    position: absolute;
+    left: 70px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    opacity: 0;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity 0.3s ease 0.1s;
+}
+
+.social-item:hover .social-text {
+    opacity: 1;
+}
+
+/* Sosyal Medya Renkleri */
+.whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); }
+.phone { background: linear-gradient(135deg, #007bff, #0056b3); }
+.email { background: linear-gradient(135deg, #EA4335, #D33B2C); }
+.facebook { background: linear-gradient(135deg, #1877F2, #166FE5); }
+.instagram { background: linear-gradient(135deg, #E4405F, #833AB4, #F77737); }
+.twitter { background: linear-gradient(135deg, #1DA1F2, #0d8bd9); }
+.youtube { background: linear-gradient(135deg, #FF0000, #CC0000); }
+
+@media (max-width: 768px) {
+    .social-sidebar {
+        right: -10px;
+        transform: translateY(-50%) scale(0.9);
+    }
+    
+    .social-item {
+        width: 50px;
+        height: 50px;
+        line-height: 50px;
+        font-size: 20px;
     }
 }

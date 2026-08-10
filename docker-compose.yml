@@ -67,12 +67,14 @@ services:
             retries: 3
             timeout: 5s
     elasticsearch:
-        image: docker.elastic.co/elasticsearch/elasticsearch:7.17.0
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.10.2
         ports:
             - '9200:9200'
             - '9300:9300'
         environment:
             - xpack.security.enabled=false
+            - xpack.security.http.ssl.enabled=false
+            - xpack.security.transport.ssl.enabled=false
             - discovery.type=single-node
             - bootstrap.memory_lock=true
             - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
@@ -88,7 +90,7 @@ services:
         networks:
             - sail
     kibana:
-        image: docker.elastic.co/kibana/kibana:7.17.0
+        image: docker.elastic.co/kibana/kibana:8.10.2
         ports:
             - 5601:5601
         environment:

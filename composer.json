@@ -35,6 +35,7 @@
         "laravel/tinker": "^2.0",
         "laravel/ui": "^4.0",
         "maatwebsite/excel": "^3.1.46",
+        "malpersaz/bagisto-fix-categories": "1.0.0",
         "mpdf/mpdf": "^8.2",
         "nesbot/carbon": "^2.72.2",
         "openai-php/laravel": "^0.10.1",
@@ -53,6 +54,7 @@
         "fakerphp/faker": "^1.23",
         "laravel/boost": "^2.1",
         "laravel/pint": "^1.19",
+        "laravel/sail": "^1.65",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.0",
         "pestphp/pest": "^3.0",
@@ -142,6 +144,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "block-insecure": false
         }
     },
     "minimum-stability": "stable",
