@@ -456,19 +456,34 @@ it('should store the billing address for non stockable items for guest user', fu
         ],
     ])
         ->assertOk()
-        ->assertJsonPath('data.payment_methods.0.method', 'moneytransfer')
-        ->assertJsonPath('data.payment_methods.0.method_title', 'Money Transfer')
-        ->assertJsonPath('data.payment_methods.0.description', 'Money Transfer')
-        ->assertJsonPath('data.payment_methods.0.sort', 2)
-        ->assertJsonPath('data.payment_methods.1.method', 'paypal_standard')
-        ->assertJsonPath('data.payment_methods.1.method_title', 'PayPal Standard')
-        ->assertJsonPath('data.payment_methods.1.description', 'PayPal Standard')
-        ->assertJsonPath('data.payment_methods.1.sort', 3)
-        ->assertJsonPath('data.payment_methods.2.method', 'paypal_smart_button')
-        ->assertJsonPath('data.payment_methods.2.method_title', 'PayPal Smart Button')
-        ->assertJsonPath('data.payment_methods.2.description', 'PayPal')
-        ->assertJsonPath('data.payment_methods.2.sort', 4)
-        ->assertJsonPath('redirect', false);
+        ->assertJsonPath('data.payment_methods.0.method', 'stripe')
+        ->assertJsonPath('data.payment_methods.0.method_title', 'Stripe')
+        ->assertJsonPath('data.payment_methods.0.description', 'Stripe')
+        ->assertJsonPath('data.payment_methods.0.sort', 1)
+        ->assertJsonPath('data.payment_methods.1.method', 'razorpay')
+        ->assertJsonPath('data.payment_methods.1.method_title', 'Razorpay')
+        ->assertJsonPath('data.payment_methods.1.description', 'Razorpay')
+        ->assertJsonPath('data.payment_methods.1.sort', 2)
+        ->assertJsonPath('data.payment_methods.2.method', 'payu')
+        ->assertJsonPath('data.payment_methods.2.method_title', 'PayU')
+        ->assertJsonPath('data.payment_methods.2.description', 'PayU')
+        ->assertJsonPath('data.payment_methods.2.sort', 3)
+        ->assertJsonPath('data.payment_methods.3.method', 'phonepe')
+        ->assertJsonPath('data.payment_methods.3.method_title', 'PhonePe')
+        ->assertJsonPath('data.payment_methods.3.description', 'PhonePe')
+        ->assertJsonPath('data.payment_methods.3.sort', 4)
+        ->assertJsonPath('data.payment_methods.4.method', 'paypal_smart_button')
+        ->assertJsonPath('data.payment_methods.4.method_title', 'PayPal Smart Button')
+        ->assertJsonPath('data.payment_methods.4.description', 'PayPal')
+        ->assertJsonPath('data.payment_methods.4.sort', 5)
+        ->assertJsonPath('data.payment_methods.5.method', 'paypal_standard')
+        ->assertJsonPath('data.payment_methods.5.method_title', 'PayPal Standard')
+        ->assertJsonPath('data.payment_methods.5.description', 'PayPal Standard')
+        ->assertJsonPath('data.payment_methods.5.sort', 6)
+        ->assertJsonPath('data.payment_methods.6.method', 'moneytransfer')
+        ->assertJsonPath('data.payment_methods.6.method_title', 'Money Transfer')
+        ->assertJsonPath('data.payment_methods.6.description', 'Money Transfer')
+        ->assertJsonPath('data.payment_methods.6.sort', 8);
 
     $this->assertModelWise([
         CartAddress::class => [
@@ -784,18 +799,34 @@ it('should store the billing address for non stockable items for customer', func
         ],
     ])
         ->assertOk()
-        ->assertJsonPath('data.payment_methods.0.method', 'moneytransfer')
-        ->assertJsonPath('data.payment_methods.0.method_title', 'Money Transfer')
-        ->assertJsonPath('data.payment_methods.0.description', 'Money Transfer')
-        ->assertJsonPath('data.payment_methods.0.sort', 2)
-        ->assertJsonPath('data.payment_methods.1.method', 'paypal_standard')
-        ->assertJsonPath('data.payment_methods.1.method_title', 'PayPal Standard')
-        ->assertJsonPath('data.payment_methods.1.description', 'PayPal Standard')
-        ->assertJsonPath('data.payment_methods.1.sort', 3)
-        ->assertJsonPath('data.payment_methods.2.method', 'paypal_smart_button')
-        ->assertJsonPath('data.payment_methods.2.method_title', 'PayPal Smart Button')
-        ->assertJsonPath('data.payment_methods.2.description', 'PayPal')
-        ->assertJsonPath('data.payment_methods.2.sort', 4)
+        ->assertJsonPath('data.payment_methods.0.method', 'stripe')
+        ->assertJsonPath('data.payment_methods.0.method_title', 'Stripe')
+        ->assertJsonPath('data.payment_methods.0.description', 'Stripe')
+        ->assertJsonPath('data.payment_methods.0.sort', 1)
+        ->assertJsonPath('data.payment_methods.1.method', 'razorpay')
+        ->assertJsonPath('data.payment_methods.1.method_title', 'Razorpay')
+        ->assertJsonPath('data.payment_methods.1.description', 'Razorpay')
+        ->assertJsonPath('data.payment_methods.1.sort', 2)
+        ->assertJsonPath('data.payment_methods.2.method', 'payu')
+        ->assertJsonPath('data.payment_methods.2.method_title', 'PayU')
+        ->assertJsonPath('data.payment_methods.2.description', 'PayU')
+        ->assertJsonPath('data.payment_methods.2.sort', 3)
+        ->assertJsonPath('data.payment_methods.3.method', 'phonepe')
+        ->assertJsonPath('data.payment_methods.3.method_title', 'PhonePe')
+        ->assertJsonPath('data.payment_methods.3.description', 'PhonePe')
+        ->assertJsonPath('data.payment_methods.3.sort', 4)
+        ->assertJsonPath('data.payment_methods.4.method', 'paypal_smart_button')
+        ->assertJsonPath('data.payment_methods.4.method_title', 'PayPal Smart Button')
+        ->assertJsonPath('data.payment_methods.4.description', 'PayPal')
+        ->assertJsonPath('data.payment_methods.4.sort', 5)
+        ->assertJsonPath('data.payment_methods.5.method', 'paypal_standard')
+        ->assertJsonPath('data.payment_methods.5.method_title', 'PayPal Standard')
+        ->assertJsonPath('data.payment_methods.5.description', 'PayPal Standard')
+        ->assertJsonPath('data.payment_methods.5.sort', 6)
+        ->assertJsonPath('data.payment_methods.6.method', 'moneytransfer')
+        ->assertJsonPath('data.payment_methods.6.method_title', 'Money Transfer')
+        ->assertJsonPath('data.payment_methods.6.description', 'Money Transfer')
+        ->assertJsonPath('data.payment_methods.6.sort', 8)
         ->assertJsonPath('redirect', false);
 
     $this->assertModelWise([
@@ -1170,22 +1201,38 @@ it('should store the shipping method for guest user', function () {
         'shipping_method' => 'free_free',
     ])
         ->assertOk()
-        ->assertJsonPath('payment_methods.0.method', 'cashondelivery')
-        ->assertJsonPath('payment_methods.0.method_title', 'Cash On Delivery')
-        ->assertJsonPath('payment_methods.0.description', 'Cash On Delivery')
+        ->assertJsonPath('payment_methods.0.method', 'stripe')
+        ->assertJsonPath('payment_methods.0.method_title', 'Stripe')
+        ->assertJsonPath('payment_methods.0.description', 'Stripe')
         ->assertJsonPath('payment_methods.0.sort', 1)
-        ->assertJsonPath('payment_methods.1.method', 'moneytransfer')
-        ->assertJsonPath('payment_methods.1.method_title', 'Money Transfer')
-        ->assertJsonPath('payment_methods.1.description', 'Money Transfer')
+        ->assertJsonPath('payment_methods.1.method', 'razorpay')
+        ->assertJsonPath('payment_methods.1.method_title', 'Razorpay')
+        ->assertJsonPath('payment_methods.1.description', 'Razorpay')
         ->assertJsonPath('payment_methods.1.sort', 2)
-        ->assertJsonPath('payment_methods.2.method', 'paypal_standard')
-        ->assertJsonPath('payment_methods.2.method_title', 'PayPal Standard')
-        ->assertJsonPath('payment_methods.2.description', 'PayPal Standard')
+        ->assertJsonPath('payment_methods.2.method', 'payu')
+        ->assertJsonPath('payment_methods.2.method_title', 'PayU')
+        ->assertJsonPath('payment_methods.2.description', 'PayU')
         ->assertJsonPath('payment_methods.2.sort', 3)
-        ->assertJsonPath('payment_methods.3.method', 'paypal_smart_button')
-        ->assertJsonPath('payment_methods.3.method_title', 'PayPal Smart Button')
-        ->assertJsonPath('payment_methods.3.description', 'PayPal')
-        ->assertJsonPath('payment_methods.3.sort', 4);
+        ->assertJsonPath('payment_methods.3.method', 'phonepe')
+        ->assertJsonPath('payment_methods.3.method_title', 'PhonePe')
+        ->assertJsonPath('payment_methods.3.description', 'PhonePe')
+        ->assertJsonPath('payment_methods.3.sort', 4)
+        ->assertJsonPath('payment_methods.4.method', 'paypal_smart_button')
+        ->assertJsonPath('payment_methods.4.method_title', 'PayPal Smart Button')
+        ->assertJsonPath('payment_methods.4.description', 'PayPal')
+        ->assertJsonPath('payment_methods.4.sort', 5)
+        ->assertJsonPath('payment_methods.5.method', 'paypal_standard')
+        ->assertJsonPath('payment_methods.5.method_title', 'PayPal Standard')
+        ->assertJsonPath('payment_methods.5.description', 'PayPal Standard')
+        ->assertJsonPath('payment_methods.5.sort', 6)
+        ->assertJsonPath('payment_methods.6.method', 'cashondelivery')
+        ->assertJsonPath('payment_methods.6.method_title', 'Cash On Delivery')
+        ->assertJsonPath('payment_methods.6.description', 'Cash On Delivery')
+        ->assertJsonPath('payment_methods.6.sort', 7)
+        ->assertJsonPath('payment_methods.7.method', 'moneytransfer')
+        ->assertJsonPath('payment_methods.7.method_title', 'Money Transfer')
+        ->assertJsonPath('payment_methods.7.description', 'Money Transfer')
+        ->assertJsonPath('payment_methods.7.sort', 8);
 });
 
 it('should store the shipping method for customer', function () {
@@ -1260,22 +1307,38 @@ it('should store the shipping method for customer', function () {
         'shipping_method' => 'free_free',
     ])
         ->assertOk()
-        ->assertJsonPath('payment_methods.0.method', 'cashondelivery')
-        ->assertJsonPath('payment_methods.0.method_title', 'Cash On Delivery')
-        ->assertJsonPath('payment_methods.0.description', 'Cash On Delivery')
+        ->assertJsonPath('payment_methods.0.method', 'stripe')
+        ->assertJsonPath('payment_methods.0.method_title', 'Stripe')
+        ->assertJsonPath('payment_methods.0.description', 'Stripe')
         ->assertJsonPath('payment_methods.0.sort', 1)
-        ->assertJsonPath('payment_methods.1.method', 'moneytransfer')
-        ->assertJsonPath('payment_methods.1.method_title', 'Money Transfer')
-        ->assertJsonPath('payment_methods.1.description', 'Money Transfer')
+        ->assertJsonPath('payment_methods.1.method', 'razorpay')
+        ->assertJsonPath('payment_methods.1.method_title', 'Razorpay')
+        ->assertJsonPath('payment_methods.1.description', 'Razorpay')
         ->assertJsonPath('payment_methods.1.sort', 2)
-        ->assertJsonPath('payment_methods.2.method', 'paypal_standard')
-        ->assertJsonPath('payment_methods.2.method_title', 'PayPal Standard')
-        ->assertJsonPath('payment_methods.2.description', 'PayPal Standard')
+        ->assertJsonPath('payment_methods.2.method', 'payu')
+        ->assertJsonPath('payment_methods.2.method_title', 'PayU')
+        ->assertJsonPath('payment_methods.2.description', 'PayU')
         ->assertJsonPath('payment_methods.2.sort', 3)
-        ->assertJsonPath('payment_methods.3.method', 'paypal_smart_button')
-        ->assertJsonPath('payment_methods.3.method_title', 'PayPal Smart Button')
-        ->assertJsonPath('payment_methods.3.description', 'PayPal')
-        ->assertJsonPath('payment_methods.3.sort', 4);
+        ->assertJsonPath('payment_methods.3.method', 'phonepe')
+        ->assertJsonPath('payment_methods.3.method_title', 'PhonePe')
+        ->assertJsonPath('payment_methods.3.description', 'PhonePe')
+        ->assertJsonPath('payment_methods.3.sort', 4)
+        ->assertJsonPath('payment_methods.4.method', 'paypal_smart_button')
+        ->assertJsonPath('payment_methods.4.method_title', 'PayPal Smart Button')
+        ->assertJsonPath('payment_methods.4.description', 'PayPal')
+        ->assertJsonPath('payment_methods.4.sort', 5)
+        ->assertJsonPath('payment_methods.5.method', 'paypal_standard')
+        ->assertJsonPath('payment_methods.5.method_title', 'PayPal Standard')
+        ->assertJsonPath('payment_methods.5.description', 'PayPal Standard')
+        ->assertJsonPath('payment_methods.5.sort', 6)
+        ->assertJsonPath('payment_methods.6.method', 'cashondelivery')
+        ->assertJsonPath('payment_methods.6.method_title', 'Cash On Delivery')
+        ->assertJsonPath('payment_methods.6.description', 'Cash On Delivery')
+        ->assertJsonPath('payment_methods.6.sort', 7)
+        ->assertJsonPath('payment_methods.7.method', 'moneytransfer')
+        ->assertJsonPath('payment_methods.7.method_title', 'Money Transfer')
+        ->assertJsonPath('payment_methods.7.description', 'Money Transfer')
+        ->assertJsonPath('payment_methods.7.sort', 8);
 });
 
 it('should fails the validation error when store the payment method for guest user', function () {
@@ -1621,6 +1684,89 @@ it('should store the payment method for customer', function () {
     $this->assertPrice($cartItem->total, $response['cart']['items']['0']['total']);
 
     $this->assertPrice($product->price, $response['cart']['sub_total']);
+});
+
+it('should not store cash on delivery as the payment method for a downloadable only cart', function () {
+    // Arrange.
+    $product = (new ProductFaker([
+        'attributes' => [
+            5 => 'new',
+        ],
+
+        'attribute_value' => [
+            'new' => [
+                'boolean_value' => true,
+            ],
+        ],
+    ]))
+        ->getDownloadableProductFactory()
+        ->create();
+
+    $customer = Customer::factory()->create();
+
+    $cart = Cart::factory()->create([
+        'customer_id' => $customer->id,
+        'customer_first_name' => $customer->first_name,
+        'customer_last_name' => $customer->last_name,
+        'customer_email' => $customer->email,
+        'is_guest' => 0,
+    ]);
+
+    $additional = [
+        'product_id' => $product->id,
+        'rating' => '0',
+        'is_buy_now' => '0',
+        'quantity' => '1',
+    ];
+
+    CartItem::factory()->create([
+        'cart_id' => $cart->id,
+        'product_id' => $product->id,
+        'sku' => $product->sku,
+        'quantity' => 1,
+        'name' => $product->name,
+        'price' => $convertedPrice = core()->convertPrice($price = $product->price),
+        'price_incl_tax' => $convertedPrice,
+        'base_price' => $price,
+        'base_price_incl_tax' => $price,
+        'total' => $convertedPrice,
+        'total_incl_tax' => $convertedPrice,
+        'base_total' => $price,
+        'weight' => 0,
+        'total_weight' => 0,
+        'base_total_weight' => 0,
+        'type' => $product->type,
+        'additional' => $additional,
+    ]);
+
+    CartAddress::factory()->create([
+        'cart_id' => $cart->id,
+        'address_type' => CartAddress::ADDRESS_TYPE_BILLING,
+    ]);
+
+    cart()->setCart($cart);
+
+    // Act and Assert.
+    $this->loginAsCustomer($customer);
+
+    /**
+     * Cash On Delivery is not available for a cart that has non-stockable
+     * (downloadable) items, so the crafted request must be rejected server-side
+     * even though the front-end already hides the option.
+     */
+    postJson(route('shop.checkout.onepage.payment_methods.store'), [
+        'payment' => [
+            'method' => 'cashondelivery',
+            'method_title' => 'Cash On Delivery',
+        ],
+    ])
+        ->assertForbidden()
+        ->assertJsonPath('redirect_url', route('shop.checkout.cart.index'));
+
+    $this->assertDatabaseMissing('cart_payment', [
+        'cart_id' => $cart->id,
+        'method' => 'cashondelivery',
+    ]);
 });
 
 it('should place a simple product order for a guest user', function () {
@@ -3066,7 +3212,7 @@ it('should place a virtual product order for a guest user', function () {
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 
@@ -3203,7 +3349,7 @@ it('should place a virtual product order for a guest user and send email to the 
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 
@@ -3350,7 +3496,7 @@ it('should place a virtual product order for a customer', function () {
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 
@@ -3495,7 +3641,7 @@ it('should place a virtual product order for a customer and send email to the us
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 
@@ -3647,7 +3793,7 @@ it('should place a downloadable product order for a customer', function () {
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 
@@ -3788,7 +3934,7 @@ it('should place a downloadable product order for a customer and send email to t
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 
@@ -3962,7 +4108,7 @@ it('should not return the cash on delivery payment method if product is download
     ])
         ->assertOk()
         ->assertJsonPath('redirect', false)
-        ->assertJsonCount(3, 'data.payment_methods')
+        ->assertJsonCount(7, 'data.payment_methods')
         ->assertDontSeeText('cashondelivery');
 });
 
@@ -4165,7 +4311,7 @@ it('should not return the cash on delivery payment method if product is virtual'
     ])
         ->assertOk()
         ->assertJsonPath('redirect', false)
-        ->assertJsonCount(3, 'data.payment_methods')
+        ->assertJsonCount(7, 'data.payment_methods')
         ->assertDontSeeText('cashondelivery');
 });
 
@@ -4882,7 +5028,7 @@ it('should place order with two products with simple and downloadable product ty
 
     $cartPayment = CartPayment::factory()->create([
         'cart_id' => $cart->id,
-        'method' => $paymentMethod = 'cashondelivery',
+        'method' => $paymentMethod = 'moneytransfer',
         'method_title' => core()->getConfigData('sales.payment_methods.'.$paymentMethod.'.title'),
     ]);
 

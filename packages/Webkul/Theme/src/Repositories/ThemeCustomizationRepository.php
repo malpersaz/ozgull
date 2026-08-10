@@ -5,7 +5,6 @@ namespace Webkul\Theme\Repositories;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
 use Stevebauman\Purify\Facades\Purify;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Theme\Contracts\ThemeCustomization;
@@ -37,9 +36,9 @@ class ThemeCustomizationRepository extends Repository
                 'CSS.AllowedProperties' => null,
             ];
 
-            $data[$locale]['options']['html'] = Purify::config($config)->clean($data[$locale]['options']['html']);
+            $data[$locale]['options']['html'] = Purify::config($config)->clean($data[$locale]['options']['html'] ?? '');
 
-            $data[$locale]['options']['css'] = Purify::config($config)->clean($data[$locale]['options']['css']);
+            $data[$locale]['options']['css'] = $this->sanitizeStaticCss($data[$locale]['options']['css'] ?? '');
         }
 
         if (in_array($data['type'], ['image_carousel', 'services_content'])) {
@@ -53,6 +52,22 @@ class ThemeCustomizationRepository extends Repository
         }
 
         return $theme;
+    }
+
+    /**
+     * Sanitize custom static-content CSS.
+     *
+     * CSS is not HTML, so it must not be passed through the HTML purifier - doing
+     * so entity-encodes valid characters (e.g. the ">" child combinator becomes
+     * "&gt;") and breaks the stylesheet. Because the value is rendered verbatim
+     * inside a <style> block, the only way to break out of that context is a
+     * literal "</style" sequence, so that (and null bytes) is all we neutralize.
+     */
+    protected function sanitizeStaticCss(?string $css): string
+    {
+        $css = str_replace("\0", '', (string) $css);
+
+        return str_ireplace('</style', '<\/style', $css);
     }
 
     /**
@@ -99,11 +114,11 @@ class ThemeCustomizationRepository extends Repository
                 ];
             } elseif ($image['image'] instanceof UploadedFile) {
                 try {
-                    $manager = new ImageManager;
-
                     $path = 'theme/'.$theme->id.'/'.Str::random(40).'.webp';
 
-                    Storage::put($path, $manager->make($image['image'])->encode('webp'));
+                    $encoded = image_manager()->read($image['image'])->encodeByExtension('webp');
+
+                    Storage::put($path, (string) $encoded);
                 } catch (\Exception $e) {
                     session()->flash('error', $e->getMessage());
 

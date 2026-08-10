@@ -4,13 +4,12 @@ namespace Webkul\Installer\Console\Commands;
 
 use DateTimeZone;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Webkul\Installer\Database\Seeders\DatabaseSeeder as BagistoDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
 use Webkul\Installer\Helpers\DatabaseManager;
+use Webkul\Installer\Helpers\EnvironmentManager;
 
 use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\password;
@@ -26,17 +25,31 @@ class Installer extends Command
      * @var string
      */
     protected $signature = 'bagisto:install
-        { --skip-env-check : Skip env check. }
-        { --skip-admin-creation : Skip admin creation. }
-        { --skip-github-star : Skip GitHub star prompt. }
+        { --skip-env-check : Skip env check. (Deprecated: use --no-interaction) }
+        { --skip-admin-creation : Skip admin creation. (Deprecated: use --no-interaction) }
+        { --skip-cloud-promotion : Skip Bagisto Cloud hosting prompt. (Deprecated: use --no-interaction) }
+        { --skip-github-star : Skip Bagisto Cloud hosting prompt. (Deprecated: use --no-interaction) }
+        { --demo-samples : Seed demo/sample product data (useful with --no-interaction). }
     ';
+
+    /**
+     * Options superseded by the global `--no-interaction` (`-n`) flag.
+     *
+     * @var array<int, string>
+     */
+    protected $deprecatedOptions = [
+        'skip-env-check',
+        'skip-admin-creation',
+        'skip-cloud-promotion',
+        'skip-github-star',
+    ];
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Bagisto installer.';
+    protected $description = 'Bagisto installer. Use the global --no-interaction (-n) option for an unattended install that uses the existing `.env`, creates the default admin user and skips sample products (this supersedes the deprecated --skip-* options). Add --demo-samples to also seed demo/sample product data.';
 
     /**
      * Environment details.
@@ -160,7 +173,7 @@ class Installer extends Command
         'UAH' => 'Ukrainian Hryvnia',
         'USD' => 'United States Dollar',
         'UZS' => 'Uzbekistani Som',
-        'VEF' => 'Venezuelan Bolívar',
+        'VES' => 'Venezuelan Bolívar',
         'VND' => 'Vietnamese Dong',
         'XAF' => 'CFA Franc BEAC',
         'XOF' => 'CFA Franc BCEAO',
@@ -169,10 +182,30 @@ class Installer extends Command
     ];
 
     /**
+     * Create a new command instance.
+     */
+    public function __construct(
+        public EnvironmentManager $environmentManager,
+        public DatabaseManager $databaseManager
+    ) {
+        parent::__construct();
+    }
+
+    /**
      * Install and configure bagisto.
      */
     public function handle(): void
     {
+        /**
+         * When Laravel's global `--no-interaction` (`-n`) option is used, the
+         * installer runs unattended: it asks nothing, relies on the existing
+         * `.env` for configuration, creates the default admin user and skips the
+         * sample product data.
+         */
+        $noInteraction = (bool) $this->option('no-interaction');
+
+        $this->warnDeprecatedOptions();
+
         $hasExistingEnv = file_exists(base_path('.env'));
 
         if (! $hasExistingEnv) {
@@ -183,7 +216,7 @@ class Installer extends Command
             $this->components->info('Great! your environment configuration file already exists.');
         }
 
-        ! $this->option('skip-env-check')
+        ! $this->option('skip-env-check') && ! $noInteraction
             ? $this->askDetailsAndUpdateEnv()
             : $this->components->warn('Skipping environment check. This will assume that the `.env` file is already configured. If not, please create it manually.');
 
@@ -204,25 +237,58 @@ class Installer extends Command
         $this->call('migrate:fresh');
 
         $this->warn('Step: Seeding basic data for Bagisto kickstart...');
-        app(BagistoDatabaseSeeder::class)->run($this->getSeederConfiguration());
+        $this->databaseManager->seed($this->getSeederConfiguration());
         $this->components->info('Basic data seeded successfully.');
 
         $this->warn('Step: Linking storage directory...');
         $this->call('storage:link');
 
-        if (! $this->option('skip-admin-creation')) {
+        if (! $this->option('skip-admin-creation') && ! $noInteraction) {
             $this->warn('Step: Create admin credentials...');
             $this->askForAdminDetails();
+        } elseif ($this->databaseManager->createAdminUser()) {
+            if ($this->option('demo-samples')) {
+                $this->installSampleProducts();
+            }
+
+            $this->finalizeInstallation(
+                DatabaseManager::DEFAULT_ADMIN_EMAIL,
+                DatabaseManager::DEFAULT_ADMIN_PASSWORD
+            );
         }
 
         $this->warn('Step: Clearing cached bootstrap files...');
         $this->call('optimize:clear');
 
-        if (! $this->option('skip-github-star')) {
-            $this->askForGithubStar();
+        if (
+            ! $this->option('skip-cloud-promotion')
+            && ! $this->option('skip-github-star')
+            && ! $noInteraction
+        ) {
+            $this->askToExploreCloudHosting();
         }
 
         ComposerEvents::postCreateProject();
+    }
+
+    /**
+     * Warn about the use of deprecated `--skip-*` options, which are now
+     * superseded by the global `--no-interaction` (`-n`) flag.
+     */
+    protected function warnDeprecatedOptions(): void
+    {
+        $usedOptions = array_filter(
+            $this->deprecatedOptions,
+            fn ($option) => $this->option($option)
+        );
+
+        if (empty($usedOptions)) {
+            return;
+        }
+
+        $flags = implode(', ', array_map(fn ($option) => '--'.$option, $usedOptions));
+
+        $this->components->warn("The option(s) {$flags} are deprecated and will be removed in a future release. Use --no-interaction (-n) instead.");
     }
 
     /**
@@ -408,48 +474,57 @@ class Installer extends Command
             hint    : 'The action will create products after installation.',
         );
 
-        $password = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 10]);
-
         try {
-            DB::table('admins')->updateOrInsert(
-                ['id' => 1],
-                [
-                    'name' => $adminName,
-                    'email' => $adminEmail,
-                    'password' => $password,
-                    'role_id' => 1,
-                    'status' => 1,
-                ]
-            );
+            $this->databaseManager->createAdminUser([
+                'name' => $adminName,
+                'email' => $adminEmail,
+                'password' => $adminPassword,
+            ]);
 
-            if ($sampleProduct === 'true') {
-                $this->warn('Step: Seeding sample product data. Please Wait...');
-
-                app(DatabaseManager::class)->seedSampleProducts($this->getSeederConfiguration());
-
-                $this->warn('Step: Reindexing data...');
-
-                $this->call('indexer:index', ['--mode' => ['full']]);
-
-                $this->components->info('Sample product data seeded successfully.');
+            if ($sampleProduct === 'true' || $this->option('demo-samples')) {
+                $this->installSampleProducts();
             }
 
-            $filePath = storage_path('installed');
-
-            File::put($filePath, 'Bagisto is successfully installed.');
-
-            $this->info('-----------------------------');
-            $this->info('Congratulations!');
-            $this->info('The installation has been finished and you can now use Bagisto.');
-            $this->info('Go to '.$this->getEnvVariable('APP_URL').'/'.$this->getEnvVariable('APP_ADMIN_URL', 'admin').' and authenticate with:');
-            $this->info('Email: '.$adminEmail);
-            $this->info('Password: '.$adminPassword);
-            $this->info('Cheers!');
-
-            Event::dispatch('bagisto.installed');
+            $this->finalizeInstallation($adminEmail, $adminPassword);
         } catch (\Exception $e) {
             return $this->error($e->getMessage());
         }
+    }
+
+    /**
+     * Seed the demo/sample product data and index it.
+     */
+    protected function installSampleProducts(): void
+    {
+        $this->warn('Step: Seeding sample product data. Please Wait...');
+
+        $this->components->info('Seeding time depends on the number of locales selected. This process may take up to 2 minutes to complete.');
+
+        $this->databaseManager->seedSampleProducts($this->getSeederConfiguration());
+
+        $this->components->info('Now Indexing data...');
+
+        $this->call('indexer:index', ['--mode' => ['full']]);
+
+        $this->components->success('Sample product data seeded successfully.');
+    }
+
+    /**
+     * Mark the installation as complete and print the admin credentials.
+     */
+    protected function finalizeInstallation(string $adminEmail, string $adminPassword): void
+    {
+        File::put(storage_path('installed'), 'Bagisto is successfully installed.');
+
+        $this->info('-----------------------------');
+        $this->info('Congratulations!');
+        $this->info('The installation has been finished and you can now use Bagisto.');
+        $this->info('Go to '.$this->getEnvVariable('APP_URL').'/'.$this->getEnvVariable('APP_ADMIN_URL', 'admin').' and authenticate with:');
+        $this->info('Email: '.$adminEmail);
+        $this->info('Password: '.$adminPassword);
+        $this->info('Cheers!');
+
+        Event::dispatch('bagisto.installed');
     }
 
     /**
@@ -527,6 +602,14 @@ class Installer extends Command
     }
 
     /**
+     * Check key in `.env` file because it will help to find values at runtime.
+     */
+    protected function getEnvVariable(string $key, $default = null): string|bool
+    {
+        return $this->environmentManager->getEnvVariable($key, $default);
+    }
+
+    /**
      * Update the `.env` file with the provided details.
      */
     protected function updateEnvVariables(): void
@@ -538,25 +621,8 @@ class Installer extends Command
 
             $value = trim($value, '"');
 
-            $this->updateEnvVariable($key, $value, Str::startsWith($key, 'DB_'));
+            $this->environmentManager->updateEnvVariable($key, $value, Str::startsWith($key, 'DB_'));
         }
-    }
-
-    /**
-     * Update the single `.env` value.
-     */
-    protected function updateEnvVariable(string $key, string $value, bool $addQuotes = false): void
-    {
-        $data = file_get_contents(base_path('.env'));
-
-        // Check if $value contains spaces, and if so, add double quotes, or if $addQuotes is true.
-        if ($addQuotes || preg_match('/\s/', $value)) {
-            $value = '"'.$value.'"';
-        }
-
-        $data = preg_replace("/$key=(.*)/", "$key=$value", $data);
-
-        file_put_contents(base_path('.env'), $data);
     }
 
     /**
@@ -566,74 +632,13 @@ class Installer extends Command
     {
         $this->warn('Step: Loading configurations...');
 
-        /**
-         * Setting application environment.
-         */
-        app()['env'] = $this->getEnvVariable('APP_ENV');
+        $this->environmentManager->loadEnvConfigs();
 
-        /**
-         * Setting application configuration.
-         */
-        config([
-            'app.env' => $this->getEnvVariable('APP_ENV'),
-            'app.name' => $this->getEnvVariable('APP_NAME'),
-            'app.url' => $this->getEnvVariable('APP_URL'),
-            'app.timezone' => $this->getEnvVariable('APP_TIMEZONE'),
-            'app.locale' => $this->getEnvVariable('APP_LOCALE'),
-            'app.currency' => $this->getEnvVariable('APP_CURRENCY'),
-        ]);
-
-        /**
-         * Setting database configurations.
-         */
-        $databaseConnection = $this->getEnvVariable('DB_CONNECTION');
-
-        DB::purge();
-
-        config([
-            "database.connections.{$databaseConnection}.host" => $this->getEnvVariable('DB_HOST'),
-            "database.connections.{$databaseConnection}.port" => $this->getEnvVariable('DB_PORT'),
-            "database.connections.{$databaseConnection}.database" => $this->getEnvVariable('DB_DATABASE'),
-            "database.connections.{$databaseConnection}.username" => $this->getEnvVariable('DB_USERNAME'),
-            "database.connections.{$databaseConnection}.password" => $this->getEnvVariable('DB_PASSWORD'),
-            "database.connections.{$databaseConnection}.prefix" => $this->getEnvVariable('DB_PREFIX'),
-        ]);
-
-        DB::reconnect();
-
-        try {
-            DB::connection()->getPdo();
-
+        if ($this->databaseManager->checkDatabaseConnection()) {
             $this->components->info('Database connection established successfully.');
-        } catch (\Exception $e) {
-            $this->error('Database connection failed. Please check your credentials.');
 
-            abort(400);
+            $this->components->info('Configuration loaded successfully.');
         }
-
-        $this->components->info('Configuration loaded successfully.');
-    }
-
-    /**
-     * Check key in `.env` file because it will help to find values at runtime.
-     */
-    protected function getEnvVariable(string $key, $default = null): string|bool
-    {
-        if ($data = file(base_path('.env'))) {
-            foreach ($data as $line) {
-                $line = preg_replace('/\s+/', '', $line);
-
-                $rowValues = explode('=', $line);
-
-                if (strlen($line) !== 0) {
-                    if (strpos($key, $rowValues[0]) !== false) {
-                        return trim($rowValues[1], '"');
-                    }
-                }
-            }
-        }
-
-        return $default;
     }
 
     /**
@@ -668,30 +673,31 @@ class Installer extends Command
             'allowed_locales' => $this->envDetails['APP_ALLOWED_LOCALES'] ?? [$this->getEnvVariable('APP_LOCALE', 'en')],
             'default_currency' => $this->envDetails['APP_CURRENCY'] ?? $this->getEnvVariable('APP_CURRENCY', 'USD'),
             'allowed_currencies' => $this->envDetails['APP_ALLOWED_CURRENCIES'] ?? [$this->getEnvVariable('APP_CURRENCY', 'USD')],
+            'skip_admin_creation' => true,
         ];
     }
 
     /**
-     * Ask user to star the GitHub repository.
+     * Ask user to explore Bagisto Cloud hosting.
      */
-    protected function askForGithubStar(): void
+    protected function askToExploreCloudHosting(): void
     {
-        if (! $this->confirm('Would you like to star our repo on GitHub?')) {
+        if (! $this->confirm('Would you like to explore managed Bagisto Cloud hosting?', true)) {
             return;
         }
 
-        $repoUrl = 'https://github.com/bagisto/bagisto';
+        $cloudUrl = 'https://bagisto.com/en/cloud/';
 
         if (PHP_OS_FAMILY == 'Darwin') {
-            exec("open {$repoUrl}");
+            exec("open {$cloudUrl}");
         }
 
         if (PHP_OS_FAMILY == 'Windows') {
-            exec("start {$repoUrl}");
+            exec("start {$cloudUrl}");
         }
 
         if (PHP_OS_FAMILY == 'Linux') {
-            exec("xdg-open {$repoUrl}");
+            exec("xdg-open {$cloudUrl}");
         }
     }
 }

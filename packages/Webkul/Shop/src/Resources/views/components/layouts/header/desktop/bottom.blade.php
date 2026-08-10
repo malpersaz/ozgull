@@ -58,6 +58,9 @@
                 action="{{ route('shop.search.index') }}"
                 class="flex max-w-[445px] items-center"
                 role="search"
+                toolname="search_products"
+                tooldescription="{{ trans('shop::app.components.layouts.webmcp.search-products') }}"
+                toolautosubmit
             >
                 <label
                     for="organic-search"
@@ -72,6 +75,7 @@
                     type="text"
                     name="query"
                     value="{{ request('query') }}"
+                    toolparamdescription="{{ trans('shop::app.components.layouts.webmcp.search-products-query') }}"
                     class="block w-full py-3 text-xs font-medium text-gray-900 transition-all border border-transparent rounded-lg bg-zinc-100 px-11 hover:border-gray-400 focus:border-gray-400"
                     minlength="{{ core()->getConfigData('catalog.products.search.min_query_length') }}"
                     maxlength="{{ core()->getConfigData('catalog.products.search.max_query_length') }}"
@@ -175,6 +179,15 @@
 
                             {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.sign_up_button.after') !!}
                         </div>
+
+                        @if (core()->getConfigData('sales.eu_withdrawal.general.enabled', core()->getCurrentChannelCode()))
+                            <a
+                                href="{{ route('shop.eu-withdrawal.guest.lookup') }}"
+                                class="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-navyBlue hover:underline"
+                            >
+                                @lang('shop::app.eu_withdrawal.guest_dropdown.link')
+                            </a>
+                        @endif
 
                         {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.customers_action.after') !!}
                     </x-slot>
